@@ -16,7 +16,7 @@ const text = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-bod
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Overnight Guardian",
+  title: "Overnight",
   description:
     "Protects your Aave V4 Equities Hub loan on Base while tokenized-stock prices are frozen overnight and on weekends.",
 };
@@ -30,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <body>
         <Providers initialState={initialState}>
           <header className="topbar">
-            <Link href="/" prefetch={false} className="wordmark">Overnight Guardian</Link>
+            <Link href="/" prefetch={false} className="wordmark">Overnight</Link>
             <div className="topbar-right">
               <ConnectButton />
             </div>

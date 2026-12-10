@@ -175,7 +175,7 @@ function Connected({ address }: { address: Address }) {
 
   const banner = wrongChain && (
     <div className="g-banner" role="status">
-      <p>Your wallet is on another network. Overnight Guardian works on Base.</p>
+      <p>Your wallet is on another network. Overnight works on Base.</p>
       <button type="button" className="btn btn-quiet" disabled={switchChain.isPending} onClick={() => switchChain.mutate({ chainId: base.id })}>
         Switch to Base
       </button>
@@ -480,7 +480,7 @@ function Connected({ address }: { address: Address }) {
                   <span>up to {Math.floor(n / 2) || 0} repays</span>
                 </div>
                 <dl className="g-kv">
-                  <dt>Spender</dt><dd>Overnight Guardian agent · <a className="g-mono" href={scan(AGENT)} target="_blank" rel="noreferrer">{short(AGENT)}</a></dd>
+                  <dt>Spender</dt><dd>Overnight agent · <a className="g-mono" href={scan(AGENT)} target="_blank" rel="noreferrer">{short(AGENT)}</a></dd>
                   <dt>In your wallet</dt><dd className="g-mono">{usdc(balanceRaw)} USDC</dd>
                   {allowanceRaw > 0n && (<><dt>Approved now</dt><dd className="g-mono">{usdc(allowanceRaw)} USDC</dd></>)}
                 </dl>

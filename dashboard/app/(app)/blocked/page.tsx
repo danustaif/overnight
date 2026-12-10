@@ -5,7 +5,7 @@ export default function Blocked() {
     <main className="prose">
       <h1>Not available in your region</h1>
       <p>
-        Overnight Guardian protects loans against Coinbase tokenized stocks on Aave&apos;s Equities Hub, which are not
+        Overnight protects loans against Coinbase tokenized stocks on Aave&apos;s Equities Hub, which are not
         offered to US persons, so this service isn&apos;t either.
       </p>
       <p>

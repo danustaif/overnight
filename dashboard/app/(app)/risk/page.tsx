@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AGENT, GIVER, SPOKE, USDC, MAX_REPAY_PER_TX_USD } from "../../../lib/contracts";
 
-export const metadata: Metadata = { title: "Risks and how to revoke | Overnight Guardian" };
+export const metadata: Metadata = { title: "Risks and how to revoke | Overnight" };
 
 const scan = (a: string) => (
   <a href={`https://basescan.org/address/${a}`} target="_blank" rel="noreferrer">
@@ -14,7 +14,7 @@ export default function Risk() {
     <main className="prose">
       <h1>Risks, limits, and how to revoke</h1>
 
-      <h2>What Overnight Guardian does</h2>
+      <h2>What Overnight does</h2>
       <p>
         It checks your Aave V4 Equities Hub position on Base every 5 minutes. When tokenized stock prices are frozen
         (Friday 8pm to Sunday 8pm New York time, and NYSE holidays) and your health factor is below the threshold you
@@ -74,7 +74,7 @@ export default function Risk() {
 
       <h2>Who can use it</h2>
       <p>
-        Overnight Guardian is not available to US persons, matching the eligibility of Aave&apos;s Equities Hub and the
+        Overnight is not available to US persons, matching the eligibility of Aave&apos;s Equities Hub and the
         Coinbase tokenized stocks it protects. It is experimental software built for the Base Stocksmaxxing hackathon,
         provided as is, and is not financial advice.
       </p>

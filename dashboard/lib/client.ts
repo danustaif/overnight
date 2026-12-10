@@ -24,7 +24,7 @@ export async function signIn(address: Address, signMessage: (args: { message: st
   const message = createSiweMessage({
     domain: window.location.host,
     address,
-    statement: "Sign in to Overnight Guardian. This only proves you own this wallet: it does not move funds or approve anything.",
+    statement: "Sign in to Overnight. This only proves you own this wallet: it does not move funds or approve anything.",
     uri: window.location.origin,
     version: "1",
     chainId: base.id,

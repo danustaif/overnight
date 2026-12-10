@@ -3,7 +3,7 @@ import "lenis/dist/lenis.css";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: "Overnight Guardian",
+  title: "Overnight",
   description:
     "An AI agent that guards your Aave V4 stock-backed loan on Base while the price feeds are frozen over the weekend.",
 };

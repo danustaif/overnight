@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Guard } from "../../../components/Guard";
 
-export const metadata: Metadata = { title: "Your guard | Overnight Guardian" };
+export const metadata: Metadata = { title: "Your guard | Overnight" };
 
 export default function AppPage() {
   return (

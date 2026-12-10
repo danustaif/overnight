@@ -13,7 +13,7 @@ export async function GET(request: Request) {
 
 /**
  * { action: "kill" | "resume" }                                   global kill switch
- * { action: "simulate", address, simulateFreeze, safetyThreshold? } demo override for ONE user (SOT 4.4).
+ * { action: "simulate", address, simulateFreeze, safetyThreshold? } demo override for ONE user.
  *   Every repay it causes is logged with simulatedFreeze: true, so it can't pass as a real freeze.
  */
 export async function POST(request: Request) {

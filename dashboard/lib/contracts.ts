@@ -2,14 +2,14 @@ import { parseAbi } from "viem";
 import { Attribution } from "ox/erc8021";
 
 // ponytail: duplicated from ../src/config.ts + ../src/abi.ts (separate Next.js package). Every
-// address was live-verified on Base mainnet on 2026-12-10 (SOT 7b). Update both if they change.
+// address was live-verified on Base mainnet on 2026-12-10. Update both if they change.
 export const SPOKE = "0x17905Db0e4A3514467539956c084180616AE7B8D" as const; // Aave V4 Equities Hub spoke (MAG7)
 export const GIVER = "0x9E81c2fDE4E34CAB3AB1667ca3c932dBAED95F08" as const; // Aave V4 GiverPositionManager
 export const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
 export const USDC_DECIMALS = 6;
 export const USDC_RESERVE_ID = 7n; // live-verified via findReserveId on SPOKE
 
-// The Overnight Guardian agent (CDP Server Wallet). Public address, not a secret. Users approve
+// The Overnight agent (CDP Server Wallet). Public address, not a secret. Users approve
 // USDC to it; the worker reports the same address in its heartbeat, and /api/status flags a mismatch.
 export const AGENT = "0x87223ff1DB9854EF51e1f1F80226ea2F2A3B1E01" as const;
 
