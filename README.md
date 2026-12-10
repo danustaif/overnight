@@ -1,9 +1,20 @@
-# Overnight Guardian
+# Overnight
 
 Protects loans on Aave V4's Equities Hub (Base) while Coinbase tokenized-stock prices are
 frozen overnight and on weekends.
 
 Built for Base "Stocks Maxxing Season", Agentic Stock Finance track.
+
+## Documentation
+
+| Doc | Read it for |
+|---|---|
+| [Architecture](docs/architecture.md) | Components, data flow, why it is shaped this way |
+| [The agent](docs/agent.md) | Perceive → reason (Claude) → guardrails → act, with an example run |
+| [Security model](docs/security.md) | Non-custodial layers, the CDP Policy, the repay sequence, web security |
+| [On-chain integration](docs/onchain.md) | Contracts, addresses, every call, the oracle freeze schedule |
+| [Data model and API](docs/data-and-api.md) | Database tables, event types, HTTP endpoints |
+| [Running and operating](docs/operations.md) | Env vars, setup, deploy, scripts, tests, demo, troubleshooting |
 
 ## The problem
 
@@ -53,7 +64,7 @@ log. Try it offline: `npm run agent-demo -- --hf 1.04 --debt 40 --budget 25 --re
    └─────────────── Base mainnet ◄─────────────────── control ───────────┘  (keys never leave this machine)
 ```
 
-- `dashboard/`: landing page, position view, 3-step onboarding, settings, activity log, operator console.
+- `dashboard/`: landing page, position view, 4-step onboarding, settings, activity log, operator console.
   Sign-In With Ethereum (viem), HMAC-signed session cookies, Origin checks on every write, US geo-block.
 - `src/`: the worker. Syncs the CDP Policy with the active-user list, checks every user, repays.
 - `db/schema.sql`: shared schema.
@@ -62,9 +73,9 @@ log. Try it offline: `npm run agent-demo -- --hf 1.04 --debt 40 --budget 25 --re
 
 ```bash
 # 1. Database
-docker run -d --name overnight-guardian-pg -e POSTGRES_USER=guardian \
+docker run -d --name overnight-pg -e POSTGRES_USER=guardian \
   -e POSTGRES_PASSWORD=guardian_local_dev -e POSTGRES_DB=guardian \
-  -p 127.0.0.1:5433:5432 -v overnight-guardian-pgdata:/var/lib/postgresql/data postgres:17-alpine
+  -p 127.0.0.1:5433:5432 -v overnight-pgdata:/var/lib/postgresql/data postgres:17-alpine
 
 # 2. Worker
 cp .env.example .env            # fill in CDP keys (+ ANTHROPIC_API_KEY for the agent)
