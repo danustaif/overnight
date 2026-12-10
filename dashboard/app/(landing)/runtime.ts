@@ -4,7 +4,7 @@
 // static: the hairline-create kernel HL and the custom figures freeze/gap/repay). Returns a cleanup.
 export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase, Lenis, hairline, HL, CUSTOM }) {
   const disposers = [];
-  const { hub, elevator, settle, padlock, relay } = hairline;
+  const { hub, elevator, settle, padlock, relay, exploded, branches } = hairline;
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -156,7 +156,7 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
   };
 
   /* ───── 05 · the gate: drawn on the same kernel, four calls pass, the fifth is shut out ───── */
-  const elGate = $("#fig-gate"), chips = $$(".chip");
+  const elGate = $("#fig-gate"), chips = $$(".chip"), callLis = $$("#gate .legend li"), roGate = $("#ro-gate");
   const gate = (() => {
     const { Cam, fit, proj, facing, rings, prism, mk, put, solid } = HL;
     HL.inject(document);
@@ -215,6 +215,15 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
       const hit = p >= 0.86;
       shutter.sil.classList.toggle("hi", hit);
       chips[4].classList.toggle("hit", hit);
+      // the legend reads along: each call lights once its token is through, ELSE is struck at the shutter
+      let passed = -1;
+      callLis.forEach((li, k) => {
+        const on = k < 4 ? seg(p, 0.04 + k * 0.15, 0.3 + k * 0.15) > 0.55 : hit;
+        li.classList.toggle("on", on);
+        if (on && k < 4) passed = k;
+      });
+      const say = hit ? "refused" : passed < 0 ? "waiting" : `R${passed + 1} signed`;
+      if (roGate.textContent !== say) roGate.textContent = say;
     };
   })();
 
@@ -241,7 +250,31 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
     finalLine.style.setProperty("--fw", lerp(96, 58, smooth(seg(p, 0.5, 1))).toFixed(1));
   };
 
-  const SCENES = { blind, gap, loop, gate, revoke, start };
+  /* ───── 08 · what it is: the system as four layers, opened one per step ───── */
+  const elSystem = $("#fig-system"), sysLis = $$("#product .plist li");
+  exploded(elSystem, { ...fig, label: "The system in four layers: your loan on Aave, the frozen price feed, the agent's check, Aave's repay. Each opens in turn." });
+  const dSystem = driver(elSystem);
+  const SYS_Y = [96, 148, 200, 252];
+  const system = (p) => {
+    // one layer per step: the pointer steps down a layer as each line of the list lights
+    const q = clamp(p / 0.9), i = Math.min(3, Math.floor(q * 4));
+    dSystem([lerp(90, 320, smooth(q)), SYS_Y[i]]);
+    sysLis.forEach((li, j) => li.classList.toggle("on", j <= i && p > 0.03));
+  };
+
+  /* ───── 09 · roadmap: a main line with a branch that forks off and merges back ───── */
+  const elRoad = $("#fig-roadmap"), roadLis = $$("#roadmap .plist li");
+  branches(elRoad, { ...fig, label: "A main line, Aave, with a branch forking off and merging back: each new venue joins the same guard. Each commit rises in turn." });
+  const dRoad = driver(elRoad);
+  const roadmap = (p) => {
+    // walks the graph left to right: main line first, then the branch, as each roadmap line lights
+    const q = clamp(p / 0.9);
+    dRoad([lerp(40, 360, smooth(q)), lerp(190, 130, smooth(q))]);
+    const i = Math.min(roadLis.length - 1, Math.floor(q * roadLis.length));
+    roadLis.forEach((li, j) => li.classList.toggle("on", j <= i && p > 0.03));
+  };
+
+  const SCENES = { blind, gap, loop, gate, revoke, start, product: system, roadmap };
 
   /* ── ticker rows (illustrative prices; CLOSE is "Friday's last price") ── */
   const CLOSE = { NVDA: 181.22, AAPL: 231.4, TSLA: 412.07 };
@@ -259,28 +292,34 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
   const item = (s) => `<span class="tk"><span>${s}c</span><span class="px" data-s="${s}">${fmt(CLOSE[s])}</span><span class="dl" data-s="${s}">${fmtD(DELTA[s])}</span></span>`;
   const rowsEl = $(".rows");
   rowsEl.innerHTML = ROWS.map((r) => {
-    const copy = [...r.seq, ...r.seq].map(item).join("");
+    const copy = r.seq.map(item).join("");
     return `<div class="row" style="--rc:${r.rc}"><div class="track-t">${copy}${copy}</div></div>`;
   }).join("");
+  // Each row loops by translating -50%, so half its width must cover the screen. Grow only as far as
+  // this screen needs: every extra copy is GPU memory and raster work in a layer thousands of px wide.
+  for (const t of $$(".track-t", rowsEl)) {
+    while (t.scrollWidth / 2 < innerWidth + 200) t.innerHTML += t.innerHTML;
+  }
 
   /* ── band: where you are ── */
   const sceneEls = $$(".scene");
+  const whereEls = sceneEls;
   const whereN = $(".where-n"), whereT = $(".where-t"), clockHTML = whereT.innerHTML;
   let whereAt = 0;
   const setWhere = (i) => {
     if (i === whereAt) return;
     whereAt = i;
-    whereN.textContent = String(i + 1).padStart(2, "0") + "/" + String(sceneEls.length).padStart(2, "0");
-    whereT.innerHTML = i === 0 ? clockHTML : sceneEls[i].dataset.name;
+    whereN.textContent = String(i + 1).padStart(2, "0") + "/" + String(whereEls.length).padStart(2, "0");
+    whereT.innerHTML = i === 0 ? clockHTML : whereEls[i].dataset.name;
   };
-  whereN.textContent = "01/" + String(sceneEls.length).padStart(2, "0");
+  whereN.textContent = "01/" + String(whereEls.length).padStart(2, "0");
 
   if (reduce) {
     // complete and still: every figure at the state its copy describes; they still answer the pointer
-    blind(0.5); gap(1); STEPS.forEach((fn) => fn(1)); gate(1); revoke(0.3); start(1);
+    blind(0.5); gap(1); STEPS.forEach((fn) => fn(1)); gate(1); revoke(0.3); start(1); system(1); roadmap(1);
     // the band still says where you are, without scroll-linked motion
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setWhere(sceneEls.indexOf(e.target))), { rootMargin: "-50% 0px -50% 0px" });
-    sceneEls.forEach((el) => io.observe(el));
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setWhere(whereEls.indexOf(e.target))), { rootMargin: "-50% 0px -50% 0px" });
+    whereEls.forEach((el) => io.observe(el));
     const topBand = $(".top"), max = () => document.documentElement.scrollHeight - innerHeight;
     addEventListener("scroll", () => topBand.style.setProperty("--p", (scrollY / max()).toFixed(4)), { passive: true });
   } else {
@@ -330,10 +369,15 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
     // tabular digits (landing.css .tk .px) and the dot kept, a price never changes width.
     const scramble = (el, text, dur) => {
       el._scr?.kill();
+      el._step = -1;
       const o = { p: 0 };
       el._scr = gsap.to(o, {
         p: 1, duration: dur, ease: "none",
         onUpdate: () => {
+          // 8 visible steps, not one per frame: each change re-rasters the whole row's layer.
+          const step = Math.floor(o.p * 8);
+          if (step === el._step) return;
+          el._step = step;
           const n = Math.floor(o.p * text.length);
           el.textContent = text.replace(/\d/g, (d, i) => (i < n ? d : String((Math.random() * 10) | 0)));
         },
