@@ -1,6 +1,6 @@
 import { formatUnits, parseUnits, type Address } from "viem";
 import { config, AAVE_V4_BASE, USDC_BASE, USDC_DECIMALS } from "./config.js";
-import { getUserAccountData, getUserFundingState, findReserveId, verifySpokeBelongsToHub } from "./chainReader.js";
+import { getUserAccountData, getUserFundingState, findReserveId, verifySpokeBelongsToHub, stateAtTx } from "./chainReader.js";
 import { isOracleFreezeWindow } from "./marketCalendar.js";
 import { decide, sizeRepay } from "./decisionEngine.js";
 import { observe } from "./perception.js";
@@ -106,6 +106,12 @@ async function checkUser(u: UserRow, agent: Address, usdcReserveId: number, mark
   }
 
   const result = await executeProtectiveRepay(agent, u.address, usdcReserveId, amountRaw);
+  // A repaid result always has [pull, approve, repay] first; read the position as of the repay's block.
+  const after = result.status === "repaid"
+    ? await stateAtTx(SPOKE, u.address, usdcReserveId, result.txHashes[2] as `0x${string}`)
+        .then((s) => ({ healthFactor: s.healthFactor, debtUsdc: usdc(s.debtRaw), block: Number(s.blockNumber) }))
+        .catch(() => null)
+    : null;
   await logEvent(u.address, `REPAY_${result.status.toUpperCase()}`, {
     reason: thought?.plan.summary ?? decision.reason,
     // The full decision trail: what the agent saw, what it proposed, and what the guardrails changed.
@@ -119,6 +125,8 @@ async function checkUser(u: UserRow, agent: Address, usdcReserveId: number, mark
         : sized,
     observation: obs,
     healthFactor: hf,
+    debtUsdc: usdc(funding.debtRaw),
+    after,
     threshold,
     amountUsdc: usdc(amountRaw),
     simulatedFreeze: simulated, // demo override, recorded so it can never pass as a real freeze
@@ -126,8 +134,8 @@ async function checkUser(u: UserRow, agent: Address, usdcReserveId: number, mark
     error: result.error,
   });
 
-  // No re-read of the health factor here: right after a repay, a load-balanced RPC can still
-  // answer with the pre-repay state (seen on mainnet). The next check records it.
+  // users.last_health_factor keeps the pre-repay reading: a "latest" re-read right after a repay can
+  // still return the pre-repay state on a load-balanced RPC (seen on mainnet). `after` above is block-pinned.
   const label = { dry_run: "Dry run: would repay", repaid: "Repaid", refunded: "Repay failed, funds returned:", failed: "Repay FAILED:" }[result.status];
   await recordCheck(u.address, hf, `${label} ${usdc(amountRaw)} USDC${result.error ? ` (${result.error})` : ""}`);
 }

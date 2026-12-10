@@ -35,6 +35,19 @@ export async function getUserAccountData(spokeAddress: Address, user: Address): 
   };
 }
 
+/**
+ * Health factor and USDC debt as of the block that mined `txHash`. Pinned to that block, so a
+ * load-balanced RPC that lags behind can't answer with the pre-repay state.
+ */
+export async function stateAtTx(spokeAddress: Address, user: Address, usdcReserveId: number, txHash: `0x${string}`) {
+  const { blockNumber } = await client.getTransactionReceipt({ hash: txHash });
+  const [account, debtRaw] = await Promise.all([
+    client.readContract({ address: spokeAddress, abi: spoke, functionName: "getUserAccountData", args: [user], blockNumber }),
+    client.readContract({ address: spokeAddress, abi: spoke, functionName: "getUserTotalDebt", args: [BigInt(usdcReserveId), user], blockNumber }),
+  ]);
+  return { healthFactor: Number((account as readonly bigint[])[2]) / 1e18, debtRaw: debtRaw as bigint, blockNumber };
+}
+
 /** Reverse-lookup reserveId by matching `getReserve(i).underlying` against a known token address. */
 export async function findReserveId(spokeAddress: Address, underlyingToken: Address): Promise<number> {
   const count = await client.readContract({
