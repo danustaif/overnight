@@ -49,6 +49,11 @@ table stays small. Indexed on `(address, created_at DESC)`.
 `sizing` (amount, source, guardrail note), `observation`, `healthFactor`, `threshold`,
 `amountUsdc`, `simulatedFreeze`, `txHashes`, `error`. See [agent.md](agent.md#what-the-user-sees).
 
+`REPAY_REPAID` also records `debtUsdc` (before) and `after: { healthFactor, debtUsdc, block }`, read
+as of the block that mined the repay transaction (`stateAtTx` in `src/chainReader.ts`). Pinning to
+that block avoids a lagging RPC answering with the pre-repay state. For a repaid event, `txHashes`
+is always `[pull, approve, repay]`, plus `return leftover` when part of the pull was not spent.
+
 ### `control`
 
 | Key | Value |
@@ -73,7 +78,7 @@ matching `Origin` header (CSRF guard). "Session" means the signed `og_session` c
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/me` | optional | `{ signedIn: false }`, or `{ signedIn, address, isAdmin, user, events }` with the last 25 events |
+| GET | `/api/me` | optional | `{ signedIn: false }`, or `{ signedIn, address, isAdmin, user, events, repays }`: the last 25 events, and up to 50 `REPAY_*` events kept separate so routine events can't push them out |
 | POST | `/api/me/register` | session, write | Turns protection on. Re-checks both on-chain grants; `409` if either is missing. |
 | POST | `/api/me/settings` | session, write | Body `{ enabled?, safetyThreshold? }`. Threshold must be within 1.01–3. |
 
@@ -82,6 +87,7 @@ matching `Origin` header (CSRF guard). "Session" means the signed `og_session` c
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/status` | `{ agent, agentMismatch, workerOnline, workerLastSeen, dryRun, killed, oracleFrozen, activeUsers }`. Worker counts as online if its heartbeat is newer than two intervals plus a minute. |
+| GET | `/api/positions?address=0x…` | `{ positions, prices, scanned }`. Every tokenized stock the address holds on Base: in the wallet, supplied on Aave V4's Equities Hub, or as Aerodrome liquidity (its share of the pool's stock and USDC). Values use the same Chainlink feeds Aave prices with. On-chain data is public, so no session; CDN-cached 30 s. `400` for an invalid address, `502` if Base can't be read. |
 
 ### Admin (`ADMIN_ADDRESSES`)
 

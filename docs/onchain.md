@@ -12,6 +12,9 @@ mainnet.
 | Aave V4 `GiverPositionManager` | `0x9E81c2fDE4E34CAB3AB1667ca3c932dBAED95F08` | `repayOnBehalfOf` |
 | Aave oracle (spoke's `ORACLE()`) | `0xaBaf048fD7675Ea34a84332371ffd5D55E322A47` | `getReserveSource` = Chainlink feed per reserve |
 | USDC (Circle, native) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Allowance, pull, approve, refund |
+| Aerodrome AAPLc/USDC pool (v2 volatile) | `0x6b74fC52Dd84bEb8d2D1BE16732749Dee70C45e7` | Read only: positions view |
+| Aerodrome NVDAc/USDC pool (v2 volatile) | `0x2e39A9018330c8784956998185D23D9dB503d1F7` | Read only: positions view |
+| Aerodrome SPCXc/USDC pool (v2 volatile) | `0xe06988BF596e4F1f6aD8571D15148095597C86C1` | Read only: positions view |
 | Overnight agent (CDP Server Wallet) | [`0x87223ff1DB9854EF51e1f1F80226ea2F2A3B1E01`](https://basescan.org/address/0x87223ff1DB9854EF51e1f1F80226ea2F2A3B1E01) | Spender users approve; signs repays |
 
 The Coinbase tokenized stocks the demo scripts use (AAPLc, TSLAc, NVDAc) are listed with their
@@ -19,6 +22,11 @@ addresses in `src/config.ts` (`B20_TOKENS_BASE`).
 
 Spoke reserves: 0 AAPL, 1 AMZN, 2 GOOGL, 3 META, 4 MSFT, 5 NVDA, 6 TSLA, **7 USDC**, 8 SPCX. The
 worker does not hardcode the USDC id; it finds it with `findReserveId(spoke, USDC)` on start.
+
+The Aerodrome pools are the only stock pools that existed on 2026-12-10, found with
+`PoolFactory.getPool(stock, USDC, stable)` (`0x420DD381b31aEf6683db6B902084cB0FFECe40Da`) and the
+Slipstream factory across common tick spacings. None has a gauge, so LP tokens can only sit in the
+wallet. They are listed in `dashboard/lib/server/positions.ts`; Overnight only reads them.
 
 ABIs are hand-written from Aave V4's source in `src/abi.ts`. The ERC-20 parameter names matter:
 the CDP Policy refers to them by name (`from`, `to`, `spender`, `value`).
@@ -37,6 +45,8 @@ the CDP Policy refers to them by name (`from`, `to`, `spender`, `value`).
 | `spoke.ORACLE()` → `oracle.getReserveSource(reserve)` | The Chainlink feed Aave prices that stock with |
 | `feed.latestRoundData()`, `feed.getRoundData(id)` | Price, freshness, ~300 rounds of history (multicall) |
 | `hub.getSpokeCount / getSpokeAddress` | Startup safety check |
+| `stock.balanceOf(user)`, `pool.getReserves / totalSupply / balanceOf(user)` | Positions view: stocks in the wallet and the user's share of each Aerodrome pool |
+| The same reads at a past `blockNumber` | Health factor and debt right after a repay, for the repay history |
 
 **Writes by the user (web app, their wallet)**
 

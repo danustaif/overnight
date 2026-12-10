@@ -7,8 +7,11 @@
 
 # Overnight
 
-Protects loans on Aave V4's Equities Hub (Base) while Coinbase tokenized-stock prices are
-frozen overnight and on weekends.
+**A weekend guard for stock-backed loans on Aave V4.** You borrow USDC against tokenized stocks
+(AAPLc, NVDAc, TSLAc…) on Aave V4's Equities Hub on Base. Overnight is an AI agent beside that loan:
+while the stock price feeds are frozen, it repays a little of your debt from a USDC budget you set,
+through Aave's own `GiverPositionManager`. It is not a lender and never holds your funds; your
+loan stays on Aave.
 
 Built for Base "Stocks Maxxing Season", Agentic Stock Finance track.
 
@@ -55,6 +58,14 @@ Each pass is a loop: **perceive → reason → guardrails → act**.
 
 Every decision, including the model's reasoning, is logged and shown in the dashboard's activity
 log. Try it offline: `npm run agent-demo -- --hf 1.04 --debt 40 --budget 25 --reserve 5`.
+
+## In the app
+
+- **Your stocks on Base:** every tokenized stock the wallet holds, by venue (wallet, Aave V4
+  collateral, Aerodrome liquidity), with its value and what Overnight does for it. Only the Aave
+  position can be liquidated by a frozen price, so only it is guarded.
+- **Repay history:** each repay with its trigger, amount, health factor and debt before → after
+  (read at the repay's block), every transaction labelled on BaseScan, and the agent's reasoning.
 
 ## Non-custodial by construction
 
@@ -118,6 +129,16 @@ cd .. && WEB_URL=http://localhost:3100 npm run smoke-web   # real SIWE + every g
 On a weekday prices are live, so the guard correctly does nothing. For a demo, an operator can
 turn on **Simulate freeze** for one wallet in `/admin`. Every repay it triggers is stored and
 shown with `simulatedFreeze: true`, so a simulated repay can never pass as a real one.
+
+## Roadmap
+
+| Status | What |
+|---|---|
+| Live | Aave V4 Equities Hub: weekend and holiday repay guard on Base mainnet |
+| Live | One view of every tokenized stock in a wallet: wallet, Aave V4, Aerodrome pools |
+| Next | Aerodrome liquidity: stock/USDC pools keep trading while the market is shut. Warn before the Sunday reopen, then one-tap withdraw |
+| Next | More lenders on Base (for example Morpho and Moonwell markets) once they list tokenized stocks as collateral |
+| Later | Telegram and push alerts when the guard acts or the budget runs low |
 
 ## Known limits
 
