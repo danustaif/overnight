@@ -2,24 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ConnectButton } from "./ConnectButton";
 
 const LINKS = [
-  { href: "/app", label: "App" },
   { href: "/about", label: "About" },
   { href: "/docs", label: "Docs" },
   { href: "/risk", label: "Risks" },
 ];
 
-/** The same four pages in the header and the footer, with the current one marked. */
-export function NavLinks({ label, risksLong = false }: { label: string; risksLong?: boolean }) {
+/**
+ * The right side of the header, matching the landing page's band: the same three links, then one
+ * button. Where a wallet is needed (/app, /admin) that button connects it; elsewhere it leads to /app.
+ */
+export function NavLinks() {
   const path = usePathname();
+  const needsWallet = path === "/app" || path === "/admin";
   return (
-    <nav aria-label={label} className="navlinks">
+    <nav aria-label="Main" className="navlinks">
       {LINKS.map((l) => (
         <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}>
-          {l.href === "/risk" && risksLong ? "Risks & how to revoke" : l.label}
+          {l.label}
         </Link>
       ))}
+      {needsWallet ? <ConnectButton /> : <Link href="/app" className="btn btn-primary">Guard my position</Link>}
     </nav>
   );
 }

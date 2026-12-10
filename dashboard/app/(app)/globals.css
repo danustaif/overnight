@@ -54,23 +54,21 @@ code { font-family: var(--font-mono), monospace; font-size: 0.85em; background: 
 }
 
 /* ---------- Shell ---------- */
-.topbar, main, .footer { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; flex-wrap: wrap; }
+main { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+/* Same band as the landing page (landing.css .top): full width, 56px, gutter padding, stays on top. */
+.topbar {
+  position: sticky; top: 0; z-index: 20; height: 56px; padding: 0 clamp(16px, 3.2vw, 48px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--bg);
+}
 .wordmark { font-family: var(--font-display), sans-serif; font-weight: 850; font-stretch: 78%; font-size: 17px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; color: var(--tx); text-decoration: none; }
 .wordmark:hover { color: var(--ac); }
 .wordmark img { display: block; height: 18px; width: auto; }
 .wordmark:hover img { opacity: .8; }
-.topbar-right { display: flex; align-items: center; gap: 0.75rem 2rem; flex-wrap: wrap; }
-.navlinks { display: flex; gap: 0.5rem 1.75rem; flex-wrap: wrap; font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
-.navlinks a { color: var(--mu); text-decoration: none; padding: 0.5rem 0; }
-.navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--tx); }
-.navlinks a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--ac); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.footer {
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-  border-top: 1px solid var(--ln); margin-top: 5rem; padding: 1.5rem 0 3rem;
-  color: var(--mu); font-size: 0.875rem;
-}
-.footer p { margin: 0; }
+.navlinks { display: flex; align-items: center; gap: 26px; font-family: var(--font-mono), monospace; font-weight: 600; font-size: 12px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; }
+.navlinks > a:not(.btn) { color: var(--mu); text-decoration: none; padding: 10px 0; }
+.navlinks > a:not(.btn):hover { color: var(--ac); }
+.navlinks > a[aria-current="page"] { color: var(--tx); }
+.navlinks > a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--ac); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 /* ---------- Controls ---------- */
 .btn {
@@ -99,7 +97,16 @@ code { font-family: var(--font-mono), monospace; font-size: 0.85em; background: 
 .btn-primary:not(:disabled)::after { content: "→"; transition: transform 0.4s var(--ease); }
 .btn-primary:hover:not(:disabled) { background: var(--tx); border-color: var(--tx); color: var(--onac); }
 .btn-primary:hover:not(:disabled)::after { transform: translateX(4px); }
-.topbar .btn-primary { min-height: 40px; padding: 0 14px; font-size: 14px; }
+/* The landing's .cta-sm: 14px text, 10px × 14px padding. */
+.topbar .btn-primary { min-height: 34px; padding: 10px 14px; font-size: 14px; line-height: 1; text-transform: none; letter-spacing: 0; text-decoration: none; }
+.topbar .btn-primary:hover { color: var(--onac); }
+/* Phones: same as the landing band, logo and one button. */
+@media (max-width: 760px) {
+  .topbar { height: 52px; gap: 10px; }
+  .wordmark img { height: 15px; }
+  .navlinks > a:not(.btn) { display: none; }
+  .topbar .btn-primary { padding: 9px 11px; font-size: 13px; }
+}
 .btn-quiet { border-color: var(--ln); }
 .btn-danger { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 45%, transparent); }
 .btn-danger:hover:not(:disabled) { border-color: var(--critical); color: var(--critical); }

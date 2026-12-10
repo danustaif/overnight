@@ -5,7 +5,6 @@ import { cookieToInitialState } from "wagmi";
 import { Anybody, Archivo, Martian_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { getConfig } from "../../lib/wagmi";
-import { ConnectButton } from "../../components/ConnectButton";
 import { NavLinks } from "../../components/NavLinks";
 import "./globals.css";
 import "./guard.css";
@@ -35,19 +34,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               {/* eslint-disable-next-line @next/next/no-img-element -- pixel SVG, no optimization to gain */}
               <img src="/overnight-logo-light.svg" alt="Overnight" width={131} height={18} />
             </Link>
-            <div className="topbar-right">
-              <NavLinks label="Main" />
-              <ConnectButton />
-            </div>
+            <NavLinks />
           </header>
           {children}
-          <footer className="footer">
-            <p>
-              Experimental and unaudited. Not available to US persons. Software, not financial advice, and it can fail. Not
-              affiliated with Aave, Coinbase, Chainlink or Aerodrome.
-            </p>
-            <NavLinks label="Footer" risksLong />
-          </footer>
         </Providers>
       </body>
     </html>
