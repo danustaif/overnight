@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dashboard/public/overnight-logo-dark.svg">
+    <img src="dashboard/public/overnight-logo-light.svg" alt="Overnight" width="380">
+  </picture>
+</p>
+
 # Overnight
 
 Protects loans on Aave V4's Equities Hub (Base) while Coinbase tokenized-stock prices are
@@ -117,3 +124,7 @@ shown with `simulatedFreeze: true`, so a simulated repay can never pass as a rea
 - Gas for the agent's transactions is paid by the operator.
 - The CDP Policy only constrains `sendEvmTransaction`; other signing operations are unused by the
   worker but not explicitly rejected.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
