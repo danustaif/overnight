@@ -15,6 +15,8 @@ import { etClock, hourOfWeek, inWeekendFreeze, FREEZE_START_HOUR, FREEZE_END_HOU
 import { useServiceStatus } from "./StatusPill";
 import { ConnectButton } from "./ConnectButton";
 import { VaultArt } from "./VaultArt";
+import { Positions } from "./Positions";
+import { RepayHistory } from "./RepayHistory";
 
 type UserRow = {
   enabled: boolean;
@@ -24,7 +26,7 @@ type UserRow = {
   last_checked_at: string | null;
   last_status: string | null;
 };
-type Me = { signedIn: false } | { signedIn: true; address: string; isAdmin: boolean; user: UserRow | null; events: EventRow[] };
+type Me = { signedIn: false } | { signedIn: true; address: string; isAdmin: boolean; user: UserRow | null; events: EventRow[]; repays?: EventRow[] };
 type Notice = { tone: "good" | "critical"; text: string } | null;
 
 const REPAY_CHUNK = 2_000_000n; // the worker pulls 2 USDC per repay
@@ -183,6 +185,13 @@ function Connected({ address }: { address: Address }) {
   );
   const noticeEl = notice && <p className={`g-notice ${notice.tone}`} role="status">{notice.text}</p>;
   const drop = hf !== null && hf > 1 ? dropToLiquidation(hf) : null;
+  // Below every screen: where this wallet's stocks are, and every repay the guard has made.
+  const more = (
+    <>
+      <Positions address={address} hf={hf} guarded={active} dropPct={drop} />
+      {session && <RepayHistory repays={session.repays ?? []} />}
+    </>
+  );
 
   // ---------- Reading / no loan ----------
   if (reads.isLoading || !hasPosition) {
@@ -208,6 +217,7 @@ function Connected({ address }: { address: Address }) {
             )}
           </div>
         </section>
+        {more}
       </>
     );
   }
@@ -368,6 +378,7 @@ function Connected({ address }: { address: Address }) {
             )}
           </div>
         </section>
+        {more}
       </>
     );
   }
@@ -541,6 +552,7 @@ function Connected({ address }: { address: Address }) {
           {noticeEl}
         </div>
       </section>
+      {more}
     </>
   );
 }

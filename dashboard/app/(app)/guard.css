@@ -237,3 +237,64 @@
 .g-agent { width: 100%; max-width: 480px; margin-top: 20px; padding: 14px 16px; border: 1px solid var(--bd); border-left: 3px solid var(--ac); border-radius: 2px; background: var(--panel); }
 .g-agent p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
 @media (max-width: 1000px) { .g-agent { text-align: left; } }
+
+/* ---------- Below the guard: positions across venues, repay history ---------- */
+.g-sec { margin-top: 112px; }
+.g-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 2px solid var(--tx); }
+.g-sec-h h2 { margin: 0; font-family: var(--font-display), sans-serif; font-weight: 850; font-stretch: 66%; font-size: 48px; line-height: 0.95; text-transform: uppercase; }
+.g-sum { margin: 0; font-family: var(--font-mono), monospace; font-size: 13px; letter-spacing: 0.04em; color: var(--mu); }
+.g-sec > .g-k { margin-top: 16px; max-width: 72ch; }
+.g-scan { font-size: 13px; }
+
+.g-tbl-wrap { overflow-x: auto; }
+.g-tbl { width: 100%; border-collapse: collapse; min-width: 720px; }
+.g-tbl th, .g-tbl td { text-align: left; vertical-align: top; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--ln); font-size: 15px; font-weight: 400; }
+.g-tbl thead th { padding-block: 12px; font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mu); }
+.g-tbl .num { text-align: right; font-family: var(--font-mono), monospace; font-size: 14px; }
+.g-tbl thead th.num { font-size: 11px; }
+.g-tbl tbody th b { display: block; font-family: var(--font-display), sans-serif; font-weight: 850; font-stretch: 70%; font-size: 24px; line-height: 1; }
+.g-tbl small { display: block; margin-top: 4px; font-size: 13px; color: var(--mu); max-width: 44ch; }
+.g-tbl td:last-child { width: 40%; padding-right: 0; }
+
+.g-chip {
+  display: inline-block; padding: 4px 8px; border-radius: 2px; border: 1px solid var(--bd); color: var(--mu);
+  font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.2;
+}
+.g-chip.on { background: var(--ac); border-color: var(--ac); color: var(--onac); }
+.g-chip.warn { border-color: var(--warning); color: var(--warning); }
+.g-chip.crit { border-color: var(--critical); color: var(--critical); }
+
+.g-hist { list-style: none; margin: 0; padding: 0; }
+.g-hist > li { padding: 24px 0; border-bottom: 1px solid var(--ln); }
+.g-hist-top { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.g-hist-top time { font-family: var(--font-mono), monospace; font-size: 13px; }
+.g-hist-kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0 0; }
+.g-hist-kv dt { font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ac); }
+.g-hist-kv dd { margin: 6px 0 0; font-family: var(--font-mono), monospace; font-size: 15px; }
+.g-hist-kv dd b { font-weight: 600; color: var(--fr); }
+.g-hist-why { margin: 16px 0 0; font-size: 14.5px; max-width: 72ch; }
+.g-txs { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.g-txs a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--ln); border-radius: 2px; text-decoration: none;
+  font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.03em; color: var(--tx);
+}
+.g-txs a:hover { border-color: var(--ac); color: var(--ac); }
+.g-txs .g-mono { font-size: 11px; color: var(--mu); }
+
+@media (max-width: 600px) {
+  .g-sec { margin-top: 72px; }
+  .g-sec-h h2 { font-size: 36px; }
+  .g-hist-kv { grid-template-columns: 1fr 1fr; }
+}
+/* Phones: each position becomes a stacked card so the Overnight status never scrolls off-screen. */
+@media (max-width: 600px) {
+  .g-tbl { min-width: 0; }
+  .g-tbl thead { display: none; }
+  .g-tbl tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "s v" "w a" "c c"; gap: 6px 16px; padding: 18px 0; border-bottom: 1px solid var(--ln); }
+  .g-tbl th, .g-tbl td { padding: 0; border: 0; }
+  .g-tbl tbody th { grid-area: s; }
+  .g-tbl td:nth-of-type(1) { grid-area: w; }
+  .g-tbl td:nth-of-type(2) { grid-area: a; }
+  .g-tbl td:nth-of-type(3) { grid-area: v; }
+  .g-tbl td:nth-of-type(4) { grid-area: c; width: auto; margin-top: 8px; }
+}

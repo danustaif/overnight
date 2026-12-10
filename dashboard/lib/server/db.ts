@@ -64,6 +64,15 @@ export async function recentEvents(address: string | null, limit = 25): Promise<
   return rows;
 }
 
+/** Every repay attempt for one wallet, newest first, separate from the activity feed so checks can't push them out. */
+export async function repayEvents(address: string, limit = 50): Promise<EventRow[]> {
+  const { rows } = await db().query<EventRow>(
+    "SELECT * FROM events WHERE address = $1 AND type LIKE 'REPAY\\_%' ORDER BY id DESC LIMIT $2",
+    [address, limit],
+  );
+  return rows;
+}
+
 export async function logEvent(address: string | null, type: string, payload: Record<string, unknown> = {}) {
   await db().query("INSERT INTO events (address, type, payload) VALUES ($1, $2, $3)", [address, type, JSON.stringify(payload)]);
 }

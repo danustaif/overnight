@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <footer className="footer">
             <p>
               Experimental and unaudited. Not available to US persons. Software, not financial advice, and it can fail. Not
-              affiliated with Aave, Coinbase or Chainlink.
+              affiliated with Aave, Coinbase, Chainlink or Aerodrome.
             </p>
             <nav aria-label="Footer">
               <Link href="/risk">Risks &amp; how to revoke</Link>
