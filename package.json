@@ -1,5 +1,5 @@
 {
-  "name": "overnight-guardian",
+  "name": "overnight",
   "version": "1.0.0",
   "description": "Autonomous agent protecting Aave V4 Equities Hub positions on Base during oracle-freeze windows",
   "main": "index.js",
