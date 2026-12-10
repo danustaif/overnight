@@ -55,7 +55,7 @@ export async function findReserveId(spokeAddress: Address, underlyingToken: Addr
   throw new Error(`No reserve found on spoke ${spokeAddress} for token ${underlyingToken}`);
 }
 
-/** SOT Ticket E1.2b: confirm a candidate spoke address is actually registered under a hub+assetId. */
+/** Confirm a candidate spoke address is actually registered under a hub+assetId. */
 export async function verifySpokeBelongsToHub(hubAddress: Address, assetId: bigint, candidateSpoke: Address): Promise<boolean> {
   const count = await client.readContract({
     address: hubAddress,

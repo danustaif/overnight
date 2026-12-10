@@ -4,7 +4,7 @@
 
 export type DecisionInput = {
   healthFactor: number; // 1.0 = exactly at liquidation threshold
-  isFreezeWindow: boolean; // true when the Chainlink equity oracle is frozen (SOT Section 1)
+  isFreezeWindow: boolean; // true when the Chainlink equity oracle is frozen
   remainingBudgetUsd: number; // what the agent could still pull: min(user's allowance, user's USDC balance)
   safetyThreshold?: number; // per user (users.safety_threshold); defaults to SAFETY_THRESHOLD
 };

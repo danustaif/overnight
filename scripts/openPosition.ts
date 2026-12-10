@@ -1,5 +1,5 @@
 /**
- * SOT Ticket E3.3 — opens the demo position on Aave V4's Equities Hub from YOUR OWN wallet
+ * Opens the demo position on Aave V4's Equities Hub from YOUR OWN wallet
  * (not the agent's). Supplies a small amount of a B20 stock as collateral, then borrows a
  * small amount of USDC against it.
  *

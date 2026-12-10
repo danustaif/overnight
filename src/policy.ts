@@ -7,7 +7,7 @@ const giverAbiJson = parseAbi(giverPositionManagerAbi);
 const erc20AbiJson = parseAbi(erc20Abi);
 
 // CDP policy descriptions allow only alphanumerics, spaces, commas, periods (SDK regex).
-export const GUARDIAN_POLICY_DESCRIPTION = "Overnight Guardian v2 non custodial";
+export const GUARDIAN_POLICY_DESCRIPTION = "Overnight v2 non custodial";
 
 const onlyBase = { type: "evmNetwork" as const, networks: ["base" as const], operator: "in" as const };
 
@@ -17,9 +17,8 @@ type Param =
   | { name: string; operator: "in" | "not in"; values: string[] };
 
 /**
- * SOT Section 16.2. Four accept rules, all for sendEvmTransaction. Because rules exist for
- * that operation, every other sendEvmTransaction is rejected by default ("no_rule_matched",
- * SOT Section 7c). syncPolicy (src/cdp.ts) passes a zero-address sentinel when no user is active.
+ * Four accept rules, all for sendEvmTransaction. Because rules exist for
+ * that operation, every other sendEvmTransaction is rejected by default ("no_rule_matched"). syncPolicy (src/cdp.ts) passes a zero-address sentinel when no user is active.
  */
 export function buildGuardianPolicyRules(users: string[], agentAddress: string, capRaw: bigint) {
   const cap = capRaw.toString();

@@ -21,7 +21,7 @@ export function etClock(now: Date = new Date()): EtClock {
 
 /**
  * Chainlink's tokenized-equity feeds publish Sunday 20:00 to Friday 20:00 ET and hold the last
- * price in between (SOT Section 1). True inside that weekend gap.
+ * price in between. True inside that weekend gap.
  */
 export function inWeekendFreeze({ weekday, hour }: EtClock): boolean {
   if (weekday === 4) return hour >= 20; // Friday from 20:00

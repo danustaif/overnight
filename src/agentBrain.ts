@@ -18,7 +18,7 @@ const Plan = z.object({
 export type Plan = z.infer<typeof Plan>;
 export type Thought = { plan: Plan; model: string };
 
-const SYSTEM = `You are the risk agent of Overnight Guardian. You protect one Aave V4 loan on Base whose collateral is tokenized US stocks and whose debt is USDC.
+const SYSTEM = `You are the risk agent of Overnight. You protect one Aave V4 loan on Base whose collateral is tokenized US stocks and whose debt is USDC.
 
 Why you exist: while US markets are closed (weekends, holidays) the Chainlink price feeds Aave uses stop updating, so Aave keeps valuing the collateral at Friday's price. When trading resumes the price can jump in one step (a gap), and a loan close to its limit is liquidated before anyone can react. The owner pre-approved a USDC budget that you may use to repay part of the debt during that window. Repaying does not lose the owner money: it converts their idle USDC into less debt. But it spends money they may want for something else, so restore only as much safety as the risk justifies.
 

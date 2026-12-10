@@ -1,5 +1,5 @@
 /**
- * The two on-chain grants a user gives Overnight Guardian (SOT 16.1), from YOUR OWN wallet.
+ * The two on-chain grants a user gives Overnight, from YOUR OWN wallet.
  * Real users do this in the web app; this script does the same for the repo owner's demo wallet.
  *
  *   1. spoke.setUserPositionManager(GIVER, true)  - skipped if already approved
@@ -45,8 +45,8 @@ async function main() {
 
   await confirmOrAbort(
     REVOKE
-      ? "About to REVOKE Overnight Guardian's access to your position and USDC on Base mainnet."
-      : `About to let Overnight Guardian repay your Aave V4 USDC debt during oracle freezes, pulling at most ` +
+      ? "About to REVOKE Overnight's access to your position and USDC on Base mainnet."
+      : `About to let Overnight repay your Aave V4 USDC debt during oracle freezes, pulling at most ` +
           `${budgetUsd} USDC in total from your wallet (the allowance). Revoke any time with REVOKE=true.`,
   );
 

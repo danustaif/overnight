@@ -6,7 +6,7 @@ const transferEvent = parseAbi(["event Transfer(address indexed from, address in
 /**
  * USDC moved from `from` to `to`, read from a receipt's own logs. Used instead of balance
  * reads, because a load-balanced RPC can answer a read from a node that hasn't seen the
- * latest transaction yet (this caused a false refund on mainnet, SOT 16.5).
+ * latest transaction yet (this caused a false refund on mainnet).
  */
 export function usdcMoved(logs: Log[], from: string, to: string): bigint {
   return parseEventLogs({ abi: transferEvent, logs: logs.filter((l) => l.address.toLowerCase() === USDC_BASE.toLowerCase()) })

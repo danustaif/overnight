@@ -1,11 +1,11 @@
--- Overnight Guardian v2 (SOT Section 16). Shared by the worker (src/) and the web app (dashboard/).
+-- Overnight v2. Shared by the worker (src/) and the web app (dashboard/).
 -- Idempotent: safe to re-run with `npm run db:migrate`.
 
 CREATE TABLE IF NOT EXISTS users (
   address           TEXT PRIMARY KEY CHECK (address ~ '^0x[0-9a-f]{40}$'), -- always lowercase
   enabled           BOOLEAN     NOT NULL DEFAULT TRUE,                       -- user's own pause/resume
   safety_threshold  NUMERIC(6,4) NOT NULL DEFAULT 1.08 CHECK (safety_threshold BETWEEN 1.01 AND 3),
-  simulate_freeze   BOOLEAN     NOT NULL DEFAULT FALSE,  -- admin-only, for transparent demos (SOT 4.4)
+  simulate_freeze   BOOLEAN     NOT NULL DEFAULT FALSE,  -- admin-only, for transparent demos
   last_health_factor NUMERIC,
   last_checked_at   TIMESTAMPTZ,
   last_status       TEXT,                                -- human-readable result of the latest check

@@ -121,13 +121,13 @@ async function checkUser(u: UserRow, agent: Address, usdcReserveId: number, mark
     healthFactor: hf,
     threshold,
     amountUsdc: usdc(amountRaw),
-    simulatedFreeze: simulated, // demo override (SOT 4.4), recorded so it can never pass as a real freeze
+    simulatedFreeze: simulated, // demo override, recorded so it can never pass as a real freeze
     txHashes: result.txHashes,
     error: result.error,
   });
 
   // No re-read of the health factor here: right after a repay, a load-balanced RPC can still
-  // answer with the pre-repay state (seen on mainnet, SOT 16.5). The next check records it.
+  // answer with the pre-repay state (seen on mainnet). The next check records it.
   const label = { dry_run: "Dry run: would repay", repaid: "Repaid", refunded: "Repay failed, funds returned:", failed: "Repay FAILED:" }[result.status];
   await recordCheck(u.address, hf, `${label} ${usdc(amountRaw)} USDC${result.error ? ` (${result.error})` : ""}`);
 }
@@ -140,7 +140,7 @@ async function tick(agent: Address, usdcReserveId: number, syncedUsers: string):
   const users = await listActiveUsers();
   const key = users.map((u) => u.address).join(",");
   if (key !== syncedUsers) {
-    // The CDP Policy is what actually limits the agent, so it must track the user list (SOT 16.2).
+    // The CDP Policy is what actually limits the agent, so it must track the user list.
     await syncPolicy(users.map((u) => u.address));
     await logEvent(null, "POLICY_SYNCED", { activeUsers: users.length });
   }
@@ -163,7 +163,7 @@ async function tick(agent: Address, usdcReserveId: number, syncedUsers: string):
 async function main() {
   await migrate();
   if (!(await verifySpokeBelongsToHub(AAVE_V4_BASE.equitiesHub, 0n, SPOKE))) {
-    throw new Error(`Spoke ${SPOKE} is not registered under Equities Hub. Refusing to start (SOT 7b).`);
+    throw new Error(`Spoke ${SPOKE} is not registered under Equities Hub. Refusing to start.`);
   }
   const agent = (await getAgentAccount()).address as Address;
   const usdcReserveId = await findReserveId(SPOKE, USDC_BASE);

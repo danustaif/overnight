@@ -42,9 +42,9 @@ export type RepayResult = {
 };
 
 /**
- * SOT 16.1: pull from the user just in time, approve the Giver, repay on their behalf, and
+ * Pull from the user just in time, approve the Giver, repay on their behalf, and
  * return whatever was pulled but not spent. Amounts come from each receipt's own Transfer logs,
- * never from balance reads (SOT 16.5). If the repay's outcome is unknown, nothing is refunded
+ * never from balance reads. If the repay's outcome is unknown, nothing is refunded
  * automatically, because refunding a repay that did land would pay the user twice.
  */
 export async function executeProtectiveRepay(agent: Address, user: Address, usdcReserveId: number, amountRaw: bigint): Promise<RepayResult> {

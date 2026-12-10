@@ -1,6 +1,6 @@
 /**
  * One-time / re-runnable: makes sure the agent's CDP Server Wallet exists and its account
- * policy is the v2 non-custodial policy (SOT 16.2) for the given users.
+ * policy is the v2 non-custodial policy for the given users.
  *
  *   npm run setup                      # users = MONITORED_USER_ADDRESS from .env
  *   npm run setup -- 0xabc... 0xdef... # explicit users

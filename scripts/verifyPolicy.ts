@@ -1,5 +1,5 @@
 /**
- * Proves the live CDP Policy (SOT 16.2) accepts exactly the four agent actions for a
+ * Proves the live CDP Policy accepts exactly the four agent actions for a
  * registered user, and rejects the near misses. Uses cdp.policies.simulate(): no
  * broadcast, no gas, no money. Exits non-zero if any case disagrees with the expectation.
  *

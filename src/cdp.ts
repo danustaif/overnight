@@ -6,6 +6,8 @@ import { config, USDC_DECIMALS } from "./config.js";
 let cdp: CdpClient | null = null;
 export const getCdp = () => (cdp ??= new CdpClient());
 
+// Kept from the original project name: CDP looks the agent wallet up by this name, so renaming
+// it would create a new wallet at a new address and orphan every user's USDC allowance.
 export const AGENT_ACCOUNT_NAME = "overnight-guardian-agent";
 
 export const capRaw = () => BigInt(Math.round(config.maxRepayPerTxUsd * 10 ** USDC_DECIMALS));
@@ -19,7 +21,7 @@ export async function getAgentAccount() {
 const NOBODY = "0x0000000000000000000000000000000000000000";
 
 /**
- * Puts the current set of active users into the agent's account-level policy (SOT 16.2).
+ * Puts the current set of active users into the agent's account-level policy.
  * Updates the existing account policy in place, or creates and attaches one if none exists.
  */
 export async function syncPolicy(users: string[]): Promise<string> {
