@@ -3,8 +3,7 @@
 Protects loans on Aave V4's Equities Hub (Base) while Coinbase tokenized-stock prices are
 frozen overnight and on weekends.
 
-Built for Base "Stocks Maxxing Season", Agentic Stock Finance track. Design doc:
-[`../SOT-overnight-guardian.md`](../SOT-overnight-guardian.md) (Section 16 covers this v2).
+Built for Base "Stocks Maxxing Season", Agentic Stock Finance track.
 
 ## The problem
 
@@ -19,6 +18,23 @@ Sunday-night reopen can gap straight through it.
 Every 5 minutes a worker reads each signed-up user's health factor. If prices are frozen and the
 health factor is below that user's threshold, it repays part of their USDC debt from a budget the
 user approved. It never withdraws, borrows, or touches anything else.
+
+## The agent
+
+Each pass is a loop: **perceive → reason → guardrails → act**.
+
+1. **Perceive** (`src/perception.ts`): reads the position on-chain, finds the Chainlink feed behind
+   each collateral through Aave's oracle, measures recent volatility from its rounds, and estimates
+   the 2-sigma move the reopen could gap by and the hours until prices resume.
+2. **Reason** (`src/agentBrain.ts`): Claude (`claude-opus-5-5` via `@anthropic-ai/sdk`, structured
+   output) decides to repay or hold and picks a target health factor, with its reasoning.
+3. **Guardrails** (`src/decisionEngine.ts`): plain code bounds whatever the model proposes: target
+   capped at 3, chunk floor, the user's threshold, debt, allowance and balance. Then the CDP Policy
+   bounds it again. Without an API key the worker falls back to the fixed rule.
+4. **Act** (`src/repayExecutor.ts`): pulls USDC, repays through Aave, returns any leftover.
+
+Every decision, including the model's reasoning, is logged and shown in the dashboard's activity
+log. Try it offline: `npm run agent-demo -- --hf 1.04 --debt 40 --budget 25 --reserve 5`.
 
 ## Non-custodial by construction
 
@@ -51,10 +67,10 @@ docker run -d --name overnight-guardian-pg -e POSTGRES_USER=guardian \
   -p 127.0.0.1:5433:5432 -v overnight-guardian-pgdata:/var/lib/postgresql/data postgres:17-alpine
 
 # 2. Worker
-cp .env.example .env            # fill in CDP keys
+cp .env.example .env            # fill in CDP keys (+ ANTHROPIC_API_KEY for the agent)
 npm install
 npm run db:migrate
-npm test                        # 17 unit tests
+npm test                        # 31 unit tests
 npm run verify-policy           # live CDP policy check, no gas
 npm start                       # DRY_RUN=true by default
 
@@ -74,6 +90,7 @@ cd .. && WEB_URL=http://localhost:3100 npm run smoke-web   # real SIWE + every g
 | `npm run setup` | Bootstraps the agent wallet + policy. The worker keeps it in sync after that. |
 | `npm run verify-policy -- 0xUser` | Simulates 12 accept/reject cases against the live CDP Policy. |
 | `npm run smoke-web` | End-to-end web API test with a real SIWE signature. Read-only. |
+| `npm run agent-demo` | Runs the agent on live oracle data with a hypothetical position. Sends nothing. |
 | `npm run open-position` / `approve-guardian` | Owner demo wallet helpers. Preview by default, `-- --execute` to send. |
 
 ## Demo mode
@@ -88,4 +105,4 @@ shown with `simulatedFreeze: true`, so a simulated repay can never pass as a rea
 - Holidays are treated as whole calendar days.
 - Gas for the agent's transactions is paid by the operator.
 - The CDP Policy only constrains `sendEvmTransaction`; other signing operations are unused by the
-  worker but not explicitly rejected (SOT 7c).
+  worker but not explicitly rejected.
