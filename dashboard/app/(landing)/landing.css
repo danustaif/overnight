@@ -320,3 +320,26 @@ html:not(.motion) .panel { width: 100%; height: auto; min-height: 80vh; }
   html:not(.motion) .p-art { width: 100%; }
   html:not(.motion) .art { width: 100%; }
 }
+
+/* ───────── WHAT IT IS + ROADMAP: static sections after the scroll story ───────── */
+.flat { position: relative; z-index: 2; background: var(--paper); padding: 14vh var(--gut) 10vh; border-top: 2px solid var(--cobalt); }
+.flat .hl { max-width: 16ch; }
+.flat-lede { font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; max-width: 52ch; }
+.sys, .road { display: grid; gap: var(--gap); margin-top: 7vh; }
+.sys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.road { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 6vh; }
+.sys li, .road li { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--ink); }
+.sys b, .road b { font: 860 clamp(1.5rem, 2vw, 2.1rem)/1 var(--display); font-stretch: 70%; text-transform: uppercase; }
+.sys p, .road p { font-size: 15.5px; line-height: 1.45; color: var(--ink-2); max-width: 32ch; }
+.sys-n, .road-s { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.road li.live { border-top: 3px solid var(--cobalt); }
+.road li.live .road-s { color: var(--cobalt); }
+.lede b { font-weight: 650; }
+@media (max-width: 1000px) {
+  .sys { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .road { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+}
+@media (max-width: 760px) {
+  .flat { padding: 72px var(--gut) 56px; }
+  .sys, .road { grid-template-columns: minmax(0, 1fr); margin-top: 32px; row-gap: 24px; }
+}
