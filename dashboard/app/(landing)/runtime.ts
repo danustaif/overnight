@@ -325,8 +325,23 @@ export function initLanding({ gsap, ScrollTrigger, SplitText, ScrambleTextPlugin
     };
     gsap.ticker.add(move);
     disposers.push(() => gsap.ticker.remove(move));
+    // Scrambles digits only, settling left to right. ScrambleText also replaced the "." with a digit,
+    // which is far wider, so every tick changed the row's width and the -50% loop jumped. With
+    // tabular digits (landing.css .tk .px) and the dot kept, a price never changes width.
+    const scramble = (el, text, dur) => {
+      el._scr?.kill();
+      const o = { p: 0 };
+      el._scr = gsap.to(o, {
+        p: 1, duration: dur, ease: "none",
+        onUpdate: () => {
+          const n = Math.floor(o.p * text.length);
+          el.textContent = text.replace(/\d/g, (d, i) => (i < n ? d : String((Math.random() * 10) | 0)));
+        },
+        onComplete: () => { el.textContent = text; },
+      });
+    };
     const setPrice = (s, val, dur = 0.5) => {
-      $$(`.px[data-s="${s}"]`).forEach((el) => gsap.to(el, { duration: dur, scrambleText: { text: fmt(val), chars: "0123456789", speed: 0.8 }, overwrite: true }));
+      $$(`.px[data-s="${s}"]`).forEach((el) => scramble(el, fmt(val), dur));
       $$(`.dl[data-s="${s}"]`).forEach((el) => (el.textContent = fmtD(val - CLOSE[s] + DELTA[s])));
     };
     const tickTimer = setInterval(() => {

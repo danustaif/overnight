@@ -147,6 +147,8 @@ html:not(.motion) .stage { min-height: 100vh; }
 }
 .tk { display: inline-flex; align-items: flex-start; padding-right: .42em; }
 .tk .px { margin-left: .22em; }
+/* Same width for every digit, so a changing price never resizes the row (runtime.ts scramble). */
+.tk .px, .tk .dl { font-variant-numeric: tabular-nums; }
 .tk .dl { font: 600 .2em/1 var(--mono); margin: .5em 0 0 .45em; letter-spacing: 0; }
 .frost { position: absolute; top: var(--band); bottom: var(--band); left: 0; right: 0; overflow: hidden; pointer-events: none; z-index: 1; opacity: 0; }
 .frost i { position: absolute; inset: 0; border-top: 2px solid var(--cobalt); background: linear-gradient(var(--paper), transparent 2px); }
