@@ -69,6 +69,23 @@ Open `http://localhost:3100` for the landing page and `/app` for the product.
    `DRY_RUN=true`, watch the events, then switch to `DRY_RUN=false`.
 3. Check `/api/status`: `workerOnline: true`, `agentMismatch: false`.
 
+**Worker on a Linux server with Docker** (how the live worker runs; no Node install on the host):
+
+```bash
+git clone https://github.com/danustaif/overnight ~/overnight && cd ~/overnight
+docker run --rm -v "$PWD":/app -w /app node:22-slim npm ci --ignore-scripts
+docker run --rm -v "$PWD":/app node:22-slim chown -R "$(id -u):$(id -g)" /app
+# .env: only CDP_*, DATABASE_URL, ANTHROPIC_API_KEY, AGENT_MODEL, DRY_RUN. chmod 600.
+# Never USER_PRIVATE_KEY: the worker doesn't use it.
+docker run -d --name overnight-worker --restart unless-stopped --memory 384m \
+  --log-opt max-size=10m --log-opt max-file=3 --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD":/app -w /app node:22-slim node_modules/.bin/tsx src/index.ts
+docker logs -f overnight-worker
+```
+
+Update: `git pull && docker restart overnight-worker`. Run **one** worker at a time: two would race
+for the same agent wallet's nonce and could repay twice.
+
 The web app's `AGENT` constant (`dashboard/lib/contracts.ts`) must be the worker's CDP account
 address. `/api/status` reports a mismatch if not.
 
