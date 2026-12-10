@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- small local logo */
+
 import { agentWhy, type EventRow } from "../lib/client";
 
 type P = {
@@ -23,7 +25,7 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   REPAY_SKIPPED: { label: "Skipped", tone: "" },
 };
 // A repaid result is always pull → approve → repay (→ return leftover); see src/repayExecutor.ts.
-const TX_STEPS = ["Pull USDC", "Approve Giver", "Repay on Aave", "Return leftover"];
+const TX_STEPS = ["Take USDC", "Approve Aave", "Repay on Aave", "Send back extra"];
 const f3 = (n?: number) => (typeof n === "number" ? n.toFixed(3) : "—");
 const amt = (s?: string) => (s ? `${Number(s).toFixed(2)}` : "—");
 
@@ -35,7 +37,7 @@ export function RepayHistory({ repays }: { repays: EventRow[] }) {
     <section className="g-sec" aria-labelledby="hist-h">
       <header className="g-sec-h">
         <h2 id="hist-h">Repay history</h2>
-        <p className="g-sum">{done.length} repaid · {total.toFixed(2)} USDC into your Aave debt</p>
+        <p className="g-sum">{done.length} repay{done.length === 1 ? "" : "s"}, {total.toFixed(2)} USDC paid into your Aave loan</p>
       </header>
       {repays.length === 0 ? (
         <p className="g-k">No repays yet. Each one shows up here with its health factor before and after, every transaction, and the agent&apos;s reasoning.</p>
@@ -47,22 +49,23 @@ export function RepayHistory({ repays }: { repays: EventRow[] }) {
             const why = agentWhy(e);
             const txs = p.txHashes ?? [];
             const trigger = p.simulatedFreeze
-              ? "Demo freeze, simulated by the operator"
+              ? "Demo: price freeze simulated"
               : p.reason?.startsWith("Manual")
-                ? "Operator test run"
-                : "Price feed frozen";
+                ? "Test run by the operator"
+                : "Prices were frozen";
             return (
               <li key={e.id}>
                 <div className="g-hist-top">
                   <time dateTime={e.created_at}>{new Date(e.created_at).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
                   <span className={`g-chip ${s.tone}`}>{s.label}</span>
+                  <span className="g-asset sm"><img src="/logos/aave.svg" alt="" width={18} height={18} />Aave V4 loan</span>
                   <span className="g-k">{trigger}</span>
                 </div>
                 <dl className="g-hist-kv">
-                  <div><dt>{e.type === "REPAY_REPAID" ? "Repaid" : "Amount"}</dt><dd>{amt(p.amountUsdc)} USDC</dd></div>
+                  <div><dt>Amount</dt><dd>{amt(p.amountUsdc)} USDC</dd></div>
                   <div><dt>Health factor</dt><dd>{f3(p.healthFactor)}{p.after && <> <span aria-label="to">→</span> <b>{f3(p.after.healthFactor)}</b></>}</dd></div>
-                  <div><dt>USDC debt</dt><dd>{amt(p.debtUsdc)}{p.after && <> <span aria-label="to">→</span> <b>{amt(p.after.debtUsdc)}</b></>}</dd></div>
-                  <div><dt>Your line</dt><dd>{typeof p.threshold === "number" ? p.threshold.toFixed(2) : "—"}{p.agent?.targetHealthFactor ? ` · agent target ${p.agent.targetHealthFactor.toFixed(2)}` : ""}</dd></div>
+                  <div><dt>Debt (USDC)</dt><dd>{amt(p.debtUsdc)}{p.after && <> <span aria-label="to">→</span> <b>{amt(p.after.debtUsdc)}</b></>}</dd></div>
+                  <div><dt>Acts below</dt><dd>{typeof p.threshold === "number" ? p.threshold.toFixed(2) : "—"}{p.agent?.targetHealthFactor ? `, aimed for ${p.agent.targetHealthFactor.toFixed(2)}` : ""}</dd></div>
                 </dl>
                 {p.reason && <p className="g-hist-why">{p.reason.replace(/\.?$/, ".")}</p>}
                 {p.error && <p className="g-hist-why crit">{p.error}</p>}
