@@ -1,0 +1,36 @@
+{
+  "name": "overnight-guardian",
+  "version": "1.0.0",
+  "description": "Autonomous agent protecting Aave V4 Equities Hub positions on Base during oracle-freeze windows",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --import tsx --test src/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/index.ts",
+    "setup": "tsx scripts/setup.ts",
+    "open-position": "tsx scripts/openPosition.ts",
+    "approve-guardian": "tsx scripts/approveGuardian.ts",
+    "verify-policy": "tsx scripts/verifyPolicy.ts",
+    "db:migrate": "tsx -e \"import('./src/db.js').then(async m => { await m.migrate(); await m.closeDb(); console.log('schema applied'); })\"",
+    "smoke-web": "tsx scripts/smokeWeb.ts",
+    "agent-demo": "tsx scripts/agentDemo.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@coinbase/cdp-sdk": "^1.64.1",
+    "dotenv": "^18.0.10",
+    "marcal": "^0.6.3",
+    "ox": "^0.14.67",
+    "pg": "^8.23.1",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15"
+  }
+}
