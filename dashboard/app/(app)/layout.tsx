@@ -6,6 +6,7 @@ import { Anybody, Archivo, Martian_Mono } from "next/font/google";
 import { Providers } from "./providers";
 import { wagmiConfig } from "../../lib/wagmi";
 import { ConnectButton } from "../../components/ConnectButton";
+import { NavLinks } from "../../components/NavLinks";
 import "./globals.css";
 import "./guard.css";
 
@@ -35,6 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <img src="/overnight-logo-light.svg" alt="Overnight" width={131} height={18} />
             </Link>
             <div className="topbar-right">
+              <NavLinks label="Main" />
               <ConnectButton />
             </div>
           </header>
@@ -44,10 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               Experimental and unaudited. Not available to US persons. Software, not financial advice, and it can fail. Not
               affiliated with Aave, Coinbase, Chainlink or Aerodrome.
             </p>
-            <nav aria-label="Footer">
-              <Link href="/risk">Risks &amp; how to revoke</Link>
-              <Link href="/" prefetch={false}>About</Link>
-            </nav>
+            <NavLinks label="Footer" risksLong />
           </footer>
         </Providers>
       </body>

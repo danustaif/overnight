@@ -60,16 +60,17 @@ code { font-family: var(--font-mono), monospace; font-size: 0.85em; background: 
 .wordmark:hover { color: var(--ac); }
 .wordmark img { display: block; height: 18px; width: auto; }
 .wordmark:hover img { opacity: .8; }
-.topbar-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem 2rem; flex-wrap: wrap; }
+.navlinks { display: flex; gap: 0.5rem 1.75rem; flex-wrap: wrap; font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
+.navlinks a { color: var(--mu); text-decoration: none; padding: 0.5rem 0; }
+.navlinks a:hover, .navlinks a[aria-current="page"] { color: var(--tx); }
+.navlinks a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--ac); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .footer {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
   border-top: 1px solid var(--ln); margin-top: 5rem; padding: 1.5rem 0 3rem;
   color: var(--mu); font-size: 0.875rem;
 }
 .footer p { margin: 0; }
-.footer nav { display: flex; gap: 1.75rem; font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
-.footer nav a { color: var(--mu); text-decoration: none; }
-.footer nav a:hover { color: var(--tx); }
 
 /* ---------- Controls ---------- */
 .btn {
@@ -307,7 +308,17 @@ input[type="number"]:focus-visible { border-color: var(--ac); }
 
 /* ---------- Content pages ---------- */
 .prose { max-width: var(--measure); padding: 3rem 0; }
-.prose h1 { font-family: var(--font-display), sans-serif; font-weight: 850; font-stretch: 66%; font-size: clamp(2.5rem, 6vw, 4rem); line-height: 0.95; text-transform: uppercase; margin-bottom: 1.5rem; }
+.prose { font-stretch: 100%; }
+.prose h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; margin-bottom: 1rem; }
+.prose .prose-lede { font-size: 1.2rem; line-height: 1.5; color: var(--mu); margin-bottom: 1.5rem; }
+.prose h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; }
+.prose h3 { margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.05rem; }
+.prose table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.95rem; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--ln); }
+.prose th { font-weight: 600; color: var(--mu); font-size: 0.85rem; }
+.prose .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; padding: 1rem 0; margin-bottom: 0.5rem; border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); font-size: 0.95rem; }
+.prose dl.faq dt { font-weight: 600; margin-top: 1.25rem; }
+.prose dl.faq dd { margin: 0.35rem 0 0; color: color-mix(in oklab, var(--tx) 85%, var(--bg)); }
 .prose h2 { margin-top: 2.25rem; }
 .prose p, .prose li { color: color-mix(in oklab, var(--tx) 85%, var(--bg)); }
 .prose ul, .prose ol { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
