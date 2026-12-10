@@ -2,7 +2,12 @@ import { createConfig, createStorage, cookieStorage, http } from "wagmi";
 import { base } from "wagmi/chains";
 import { baseAccount, injected } from "wagmi/connectors";
 
-export const wagmiConfig = createConfig({
+// A factory, not a module-level config: on the server one module instance serves every request, and
+// WagmiProvider's hydrate() writes the request's cookie state into the config's store. A shared config
+// kept the last visitor's connection, so a visitor without a cookie got another visitor's wallet address
+// in their server-rendered HTML (and a hydration mismatch). One config per request on the server, one
+// per tab in the browser (providers.tsx keeps it in useState), as wagmi's Next.js guide does.
+export const getConfig = () => createConfig({
   chains: [base],
   connectors: [
     // The sponsor's wallet first: Base Account, now documented as Coinbase Wallet SDK

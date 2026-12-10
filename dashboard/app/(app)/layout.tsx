@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { cookieToInitialState } from "wagmi";
 import { Anybody, Archivo, Martian_Mono } from "next/font/google";
 import { Providers } from "./providers";
-import { wagmiConfig } from "../../lib/wagmi";
+import { getConfig } from "../../lib/wagmi";
 import { ConnectButton } from "../../components/ConnectButton";
 import { NavLinks } from "../../components/NavLinks";
 import "./globals.css";
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Restores the wallet connection from its cookie during server render, so a refresh never
   // shows the page as disconnected while wagmi reconnects in the background.
-  const initialState = cookieToInitialState(wagmiConfig, (await headers()).get("cookie"));
+  const initialState = cookieToInitialState(getConfig(), (await headers()).get("cookie"));
   return (
     <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
       <body>
