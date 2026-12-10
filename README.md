@@ -12,6 +12,8 @@ frozen overnight and on weekends.
 
 Built for Base "Stocks Maxxing Season", Agentic Stock Finance track.
 
+**Live:** https://overnight-weld.vercel.app · **Agent on BaseScan:** [0x8722…1E01](https://basescan.org/address/0x87223ff1DB9854EF51e1f1F80226ea2F2A3B1E01)
+
 ## Documentation
 
 | Doc | Read it for |
