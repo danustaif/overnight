@@ -250,8 +250,11 @@ html:not(.motion) .stage { min-height: 100vh; }
 .foot {
   position: relative; z-index: 2; background: var(--paper);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; padding: 26px var(--gut) 34px;
-  font: 600 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+  font: 600 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .04em; align-items: center;
 }
+.mark img { display: block; height: 18px; width: auto; }
+.foot-logo { flex-basis: 100%; }
+.foot-logo img { display: block; height: 24px; width: auto; }
 
 /* ───────── reduced motion: plain stacked scenes ───────── */
 html:not(.motion) .split .in { min-height: 100vh; }
@@ -263,7 +266,7 @@ html:not(.motion) .panel { width: 100%; height: auto; min-height: 80vh; }
 @media (max-width: 760px) {
   :root { --band: 52px; }
   .top { grid-template-columns: auto 1fr auto; gap: 10px; }
-  .mark { font-size: 15px; }
+  .mark img { height: 15px; }
   .where { justify-self: center; }
   .where-t { display: none; }
   .cta-sm { padding: 9px 11px; font-size: 13px; }
