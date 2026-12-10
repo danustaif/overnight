@@ -106,6 +106,8 @@ function Connected({ address }: { address: Address }) {
   const [budget, setBudget] = useState("10");
   const [viewStep, setViewStep] = useState<number | null>(null);
   const [thr, setThr] = useState<number | null>(null);
+  const [customThr, setCustomThr] = useState(false);
+  const [thrText, setThrText] = useState("1.12");
   const [panel, setPanel] = useState<"adjust" | "activity" | null>(null);
 
   const reads = useReadContracts({
@@ -383,174 +385,233 @@ function Connected({ address }: { address: Address }) {
     );
   }
 
-  // ---------- Setup ----------
+  // ---------- Setup (design canvas: S2 Safe card, step 3 = 3A amount box, step 4 = 4B risk bar + presets) ----------
   const paused = !!user && !user.enabled;
   const done = [!!session, giverApproved, allowanceRaw > 0n, false];
   const current = done.findIndex((d) => !d) + 1;
   const step = viewStep && viewStep <= current ? viewStep : current;
   const names = ["Sign in", "Allow Aave", "Budget", paused ? "Resume" : "Turn on"];
-  const doneLabel = ["Signed in", "Approved", `${usdc(allowanceRaw)} USDC`, "On"];
-  const pos = (h: number) => 10 + Math.min(1, Math.max(0, (h - 1) / 0.25)) * 90;
   const n = Number(budget);
-  const coins = Number.isFinite(n) && n > 0 ? Math.min(25, Math.floor(n / 2)) : 0;
+  const repays = Number.isFinite(n) && n > 0 ? Math.floor(n / 2) : 0;
+  // Price drop (in %) that takes this loan's health factor down to `line`. Health factor moves with the collateral price.
+  const dropTo = (line: number) => (hf === null ? null : (1 - line / hf) * 100);
+  const stepsInText = (line: number) => {
+    const d = dropTo(line);
+    if (d === null) return "Watches your loan once you borrow.";
+    return d > 0 ? `Steps in after a ${d.toFixed(1)}% price drop.` : "Repays right away: your loan is already below this line.";
+  };
+  const PRESETS = [
+    { name: "Cautious", value: 1.15 },
+    { name: "Balanced", value: THRESHOLD_DEFAULT },
+    { name: "Late", value: 1.03 },
+  ];
+  const isPreset = !customThr && PRESETS.some((p) => Math.abs(p.value - threshold) < 0.001);
+  const cusVal = customThr || isPreset ? thrText : threshold.toFixed(2);
+  const customValid = Number(cusVal) >= THRESHOLD_MIN && Number(cusVal) <= THRESHOLD_MAX;
+  const bar = (h: number) => `${Math.min(100, Math.max(0, ((h - 1) / 0.5) * 100))}%`;
 
-  const back = step > 1 && (
-    <button type="button" className="g-qt" onClick={() => setViewStep(step - 1)}>Back</button>
-  );
+  const primary = (() => {
+    if (step === 1)
+      return session ? (
+        <button type="button" className="btn btn-primary" onClick={() => setViewStep(null)}>Continue</button>
+      ) : (
+        <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => run("signin", () => signIn(address, (a) => signMessage.mutateAsync(a)))}>
+          {busy === "signin" ? "Waiting for signature…" : "Sign message"}
+        </button>
+      );
+    if (step === 2)
+      return giverApproved ? (
+        <button type="button" className="btn btn-primary" onClick={() => setViewStep(null)}>Continue</button>
+      ) : (
+        <button type="button" className="btn btn-primary" disabled={!!busy || wrongChain} onClick={() => run("giver", () => approveGiver(true))}>
+          {busy === "giver" ? "Confirm in your wallet…" : "Approve in wallet"}
+        </button>
+      );
+    if (step === 3)
+      return (
+        <button type="button" className="btn btn-primary" disabled={!!busy || wrongChain} onClick={() => run("budget", async () => setAllowance(budgetRaw()))}>
+          {busy === "budget" ? "Confirm in your wallet…" : `Approve ${budget || 0} USDC`}
+        </button>
+      );
+    return (
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={!!busy || (customThr && !customValid)}
+        onClick={() =>
+          run("activate", async () => {
+            await postJson("/api/me/register");
+            if (threshold !== THRESHOLD_DEFAULT || (user && threshold !== savedThr)) {
+              await postJson("/api/me/settings", { safetyThreshold: threshold });
+            }
+          }, "The guard is on. It checks your loan every 5 minutes.")
+        }
+      >
+        {busy === "activate" ? "Turning on…" : paused ? "Resume guard" : "Turn on guard"}
+      </button>
+    );
+  })();
 
   return (
     <>
       {banner}
-      <section className="g-setup" aria-label="Turn on the guard">
-        <aside className="g-rail" aria-label="Your loan and steps">
-          <div className="g-loan">
-            <span className="g-lbl">Your loan</span>
-            <h2>Aave V4 Equities Hub</h2>
-            <dl>
-              <dt>Debt</dt><dd>{usdc(debtRaw)} USDC</dd>
-              <dt>Health factor</dt><dd className="frost">{hf === null ? "No debt" : hf.toFixed(3)}</dd>
-              <dt>In wallet</dt><dd>{usdc(balanceRaw)} USDC</dd>
-            </dl>
-            <p>{drop !== null ? `${drop.toFixed(1)}% price drop to liquidation` : hf === null ? "No USDC debt yet, nothing to protect." : "Below 1.00. This loan can be liquidated now."}</p>
-          </div>
-          <ol className="g-steps">
-            {names.map((name, i) => {
-              const k = i + 1;
-              const cls = done[i] ? "done" : k === current ? "now" : "next";
-              return (
-                <li key={name} className={`${cls}${k === step ? " view" : ""}`}>
-                  <button type="button" disabled={k > current} onClick={() => setViewStep(k)} aria-current={k === step ? "step" : undefined}>
-                    <span className="n">{String(k).padStart(2, "0")}</span>
-                    <span className="t">{name}<small>{done[i] ? doneLabel[i] : k === current ? "Current step" : "Next"}</small></span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
+      <section className="gs" aria-label="Turn on the guard">
+        <div className="gs-card">
+          <header className="gs-head">
+            <div className="gs-bar" role="list" aria-label="Setup progress">
+              {names.map((name, i) => {
+                const k = i + 1;
+                const cls = done[i] ? "d" : k === current ? "n" : "";
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    role="listitem"
+                    className={`${cls}${k === step ? " v" : ""}`}
+                    disabled={k > current}
+                    aria-label={`Step ${k}: ${name}${done[i] ? ", done" : k === current ? ", current" : ""}`}
+                    aria-current={k === step ? "step" : undefined}
+                    onClick={() => setViewStep(k)}
+                  />
+                );
+              })}
+            </div>
+            <span className="gs-k">Step {step} of 4 · {names[step - 1]}</span>
+          </header>
 
-        <div className="g-main">
-          {step === 1 && (
-            <section>
-              <h1>Confirm this is your wallet</h1>
-              <p className="g-lead">Sign a short message in your wallet. It isn&apos;t a transaction: there&apos;s no fee and nothing moves.</p>
-              <div className="g-body"><div className="g-box"><span className="g-lbl">Signing as</span><div className="g-mono-lg">{short(address)}</div></div></div>
-              <div className="g-acts">
-                {session ? (
-                  <button type="button" className="btn btn-primary" onClick={() => setViewStep(null)}>Continue</button>
-                ) : (
-                  <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => run("signin", () => signIn(address, (a) => signMessage.mutateAsync(a)))}>
-                    {busy === "signin" ? "Waiting for signature…" : "Sign message"}
-                  </button>
-                )}
-              </div>
-            </section>
-          )}
-          {step === 2 && (
-            <section>
-              <h1>Let Aave accept repays from the guard</h1>
-              <p className="g-lead">You approve Aave&apos;s own Giver contract on your position. The guard can only reach your loan through it.</p>
-              <div className="g-body">
-                <div className="g-can">
-                  <div className="g-box"><span className="g-lbl">It can</span><ul><li><Check />Repay your USDC debt</li><li><Check />Add collateral</li></ul></div>
-                  <div className="g-box"><span className="g-lbl">It can&apos;t</span><ul><li><Cross />Withdraw your stocks</li><li><Cross />Borrow more</li></ul></div>
+          <div className="gs-body">
+            {step === 1 && (
+              <>
+                <h1>Confirm this is your wallet</h1>
+                <p className="gs-lead">Sign a short message. It isn&apos;t a transaction: no fee, nothing moves.</p>
+                <div className="gs-content">
+                  <div className="gs-wallet">
+                    <span className="av" aria-hidden="true" />
+                    <span className="g-mono">{short(address)}</span>
+                    <span className="net">Base</span>
+                    <button type="button" className="cp" aria-label="Copy address" onClick={() => navigator.clipboard?.writeText(address)}>
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" /><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" /></svg>
+                    </button>
+                  </div>
                 </div>
-                <dl className="g-kv">
-                  <dt>Contract</dt><dd>Aave V4 GiverPositionManager · <a className="g-mono" href={scan(GIVER)} target="_blank" rel="noreferrer">{short(GIVER)}</a></dd>
-                  <dt>Network fee</dt><dd>One Base transaction, a few cents</dd>
-                </dl>
-              </div>
-              <div className="g-acts">
-                {giverApproved ? (
-                  <button type="button" className="btn btn-primary" onClick={() => setViewStep(null)}>Continue</button>
-                ) : (
-                  <button type="button" className="btn btn-primary" disabled={!!busy || wrongChain} onClick={() => run("giver", () => approveGiver(true))}>
-                    {busy === "giver" ? "Confirm in your wallet…" : "Approve in wallet"}
-                  </button>
-                )}
-                {back}
-              </div>
-            </section>
-          )}
-          {step === 3 && (
-            <section>
-              <h1>How much can the guard use?</h1>
-              <p className="g-lead">The most it may pull from your wallet, 2 USDC at a time, only to repay your loan.</p>
-              <div className="g-body">
-                <label className="g-amt">
-                  <input type="number" min="0" step="1" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} aria-label="Budget in USDC" />
-                  <span>USDC</span>
-                </label>
-                <div className="g-quick" role="group" aria-label="Quick amounts">
-                  {["6", "10", "20"].map((v) => (
-                    <button key={v} type="button" className={budget === v ? "on" : ""} aria-pressed={budget === v} onClick={() => setBudget(v)}>{v} USDC</button>
-                  ))}
+              </>
+            )}
+            {step === 2 && (
+              <>
+                <h1>Let Aave accept repays from the guard</h1>
+                <p className="gs-lead">You approve Aave&apos;s own Giver contract on your position. The guard can only reach your loan through it.</p>
+                <div className="gs-content">
+                  <div className="g-can">
+                    <div className="g-box"><span className="g-lbl">It can</span><ul><li><Check />Repay your USDC debt</li><li><Check />Add collateral</li></ul></div>
+                    <div className="g-box"><span className="g-lbl">It can&apos;t</span><ul><li><Cross />Withdraw your stocks</li><li><Cross />Borrow more</li></ul></div>
+                  </div>
+                  <dl className="g-kv">
+                    <dt>Contract</dt><dd>Aave Giver · <a className="g-mono" href={scan(GIVER)} target="_blank" rel="noreferrer">{short(GIVER)}</a></dd>
+                    <dt>Network fee</dt><dd>A few cents on Base</dd>
+                  </dl>
                 </div>
-                <div className="g-coins" aria-hidden="true">
-                  {Array.from({ length: coins }, (_, i) => <i key={i} />)}
-                  <span>up to {Math.floor(n / 2) || 0} repays</span>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <h1>How much can the guard use?</h1>
+                <p className="gs-lead">The most it may pull from your wallet, 2 USDC at a time, only to repay your loan.</p>
+                <div className="gs-content">
+                  <div className="gs-abox">
+                    <div className="row">
+                      <label className="gs-k" htmlFor="gs-bud">Budget</label>
+                      <span className="gs-k">
+                        Wallet {usdc(balanceRaw)} USDC
+                        <button type="button" className="max" onClick={() => setBudget(formatUnits(balanceRaw, USDC_DECIMALS))}>MAX</button>
+                      </span>
+                    </div>
+                    <div className="row mid">
+                      <input id="gs-bud" type="number" min="0" step="1" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} />
+                      <span className="tok"><i aria-hidden="true">$</i>USDC</span>
+                    </div>
+                    <div className="row">
+                      <span className="gs-k">≈ {repays} repays of 2 USDC</span>
+                      <span className="gs-k">{allowanceRaw > 0n ? `Approved now: ${usdc(allowanceRaw)} USDC` : "Used only to repay"}</span>
+                    </div>
+                  </div>
+                  <div className="g-quick" role="group" aria-label="Quick amounts">
+                    {["6", "10", "20"].map((v) => (
+                      <button key={v} type="button" className={budget === v ? "on" : ""} aria-pressed={budget === v} onClick={() => setBudget(v)}>{v} USDC</button>
+                    ))}
+                  </div>
+                  <dl className="g-kv">
+                    <dt>Spender</dt><dd>Overnight agent · <a className="g-mono" href={scan(AGENT)} target="_blank" rel="noreferrer">{short(AGENT)}</a></dd>
+                  </dl>
                 </div>
-                <dl className="g-kv">
-                  <dt>Spender</dt><dd>Overnight agent · <a className="g-mono" href={scan(AGENT)} target="_blank" rel="noreferrer">{short(AGENT)}</a></dd>
-                  <dt>In your wallet</dt><dd className="g-mono">{usdc(balanceRaw)} USDC</dd>
-                  {allowanceRaw > 0n && (<><dt>Approved now</dt><dd className="g-mono">{usdc(allowanceRaw)} USDC</dd></>)}
-                </dl>
-              </div>
-              <div className="g-acts">
-                <button type="button" className="btn btn-primary" disabled={!!busy || wrongChain} onClick={() => run("budget", async () => setAllowance(budgetRaw()))}>
-                  {busy === "budget" ? "Confirm in your wallet…" : `Approve ${budget || 0} USDC`}
-                </button>
-                {back}
-              </div>
-            </section>
-          )}
-          {step === 4 && (
-            <section>
-              <h1>{paused ? "Turn the guard back on?" : "When should the guard step in?"}</h1>
-              <p className="g-lead">When your health factor drops below this line while prices are frozen, the guard repays. A higher line steps in earlier.</p>
-              <div className="g-body">
-                <div className="g-row">
-                  <span className="g-stepper lg" role="group" aria-label="Threshold">
-                    <button type="button" aria-label="Lower" onClick={() => stepThr(-0.01)}>−</button>
-                    <output>{threshold.toFixed(2)}</output>
-                    <button type="button" aria-label="Raise" onClick={() => stepThr(0.01)}>+</button>
-                  </span>
-                  <span className="g-k">{THRESHOLD_DEFAULT.toFixed(2)} suits most loans</span>
+              </>
+            )}
+            {step === 4 && (
+              <>
+                <h1>{paused ? "Turn the guard back on?" : "When should the guard step in?"}</h1>
+                <p className="gs-lead">When your health factor drops below this line while prices are frozen, the guard repays 2 USDC.</p>
+                <div className="gs-content">
+                  <div className="gs-rbar" aria-hidden="true">
+                    <span className="g" />
+                    {hf !== null && <span className="m you" style={{ left: bar(hf) }}><span>You {hf.toFixed(3)}</span></span>}
+                    <span className="m gd" style={{ left: bar(threshold) }}><span>Guard {threshold.toFixed(2)}</span></span>
+                  </div>
+                  <div className="gs-pre" role="radiogroup" aria-label="When to step in">
+                    {PRESETS.map((p) => {
+                      const on = !customThr && Math.abs(p.value - threshold) < 0.001;
+                      return (
+                        <button key={p.name} type="button" role="radio" aria-checked={on} className={on ? "on" : ""} onClick={() => { setCustomThr(false); setThr(p.value); setThrText(p.value.toFixed(2)); }}>
+                          <strong>{p.name}</strong>
+                          <b>{p.value.toFixed(2)}</b>
+                          <span>{stepsInText(p.value)}</span>
+                        </button>
+                      );
+                    })}
+                    <label className={`cus${customThr || !isPreset ? " on" : ""}`}>
+                      <strong>Custom</strong>
+                      <input
+                        type="number"
+                        min={THRESHOLD_MIN}
+                        max={THRESHOLD_MAX}
+                        step="0.01"
+                        inputMode="decimal"
+                        value={cusVal}
+                        aria-label="Custom threshold"
+                        onFocus={() => { setCustomThr(true); setThrText(cusVal); if (customValid) setThr(round2(Number(cusVal))); }}
+                        onChange={(e) => {
+                          setCustomThr(true);
+                          setThrText(e.target.value);
+                          const v = Number(e.target.value);
+                          if (v >= THRESHOLD_MIN && v <= THRESHOLD_MAX) setThr(round2(v));
+                        }}
+                      />
+                      <span>{customValid ? stepsInText(Number(cusVal)) : `Enter ${THRESHOLD_MIN.toFixed(2)} to ${THRESHOLD_MAX.toFixed(2)}`}</span>
+                    </label>
+                  </div>
+                  <dl className="g-kv">
+                    <dt>Checks</dt><dd>Every 5 minutes, all weekend</dd>
+                    <dt>Budget</dt><dd className="g-mono">{usdc(allowanceRaw)} USDC</dd>
+                  </dl>
                 </div>
-                <div className="g-scale" aria-hidden="true">
-                  <span className="ln" /><span className="lq" />
-                  <span className="gz" style={{ transform: `scaleX(${(pos(threshold) - 10) / 90})` }} />
-                  <span className="mk l" style={{ left: "10%" }}><span>Liquidation 1.00</span></span>
-                  <span className="mk g" style={{ left: `${pos(threshold)}%` }}><span>Guard {threshold.toFixed(2)}</span></span>
-                  {hf !== null && <span className="mk y" style={{ left: `${pos(hf)}%` }}><span>You {hf.toFixed(3)}</span></span>}
-                </div>
-                <dl className="g-kv">
-                  <dt>Checks</dt><dd>Every 5 minutes, all weekend</dd>
-                  <dt>Budget</dt><dd className="g-mono">{usdc(allowanceRaw)} USDC</dd>
-                </dl>
-              </div>
-              <div className="g-acts">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={!!busy}
-                  onClick={() =>
-                    run("activate", async () => {
-                      await postJson("/api/me/register");
-                      if (threshold !== THRESHOLD_DEFAULT || (user && threshold !== savedThr)) {
-                        await postJson("/api/me/settings", { safetyThreshold: threshold });
-                      }
-                    }, "The guard is on. It checks your loan every 5 minutes.")
-                  }
-                >
-                  {busy === "activate" ? "Turning on…" : paused ? "Resume guard" : "Turn on guard"}
-                </button>
-                {back}
-              </div>
-            </section>
-          )}
-          {noticeEl}
+              </>
+            )}
+            {noticeEl}
+          </div>
+
+          <footer className="gs-foot">
+            {step > 1 ? <button type="button" className="g-qt" onClick={() => setViewStep(step - 1)}>Back</button> : <span />}
+            {primary}
+          </footer>
         </div>
+
+        <aside className="gs-side" aria-label="Your loan">
+          <h2>Your loan</h2>
+          <dl>
+            <dt>Debt</dt><dd>{usdc(debtRaw)} USDC</dd>
+            <dt>Health factor</dt><dd className="frost">{hf === null ? "No debt" : hf.toFixed(3)}</dd>
+            <dt>In wallet</dt><dd>{usdc(balanceRaw)} USDC</dd>
+          </dl>
+          <p>{drop !== null ? `${drop.toFixed(1)}% price drop to liquidation. The guard repays before you get there.` : hf === null ? "No USDC debt yet, nothing to protect." : "Below 1.00. This loan can be liquidated now."}</p>
+        </aside>
       </section>
       {more}
     </>
