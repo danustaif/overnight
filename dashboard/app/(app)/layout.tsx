@@ -30,14 +30,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <body>
         <Providers initialState={initialState}>
           <header className="topbar">
-            <Link href="/" prefetch={false} className="wordmark">Overnight</Link>
+            <Link href="/" prefetch={false} className="wordmark">
+              {/* eslint-disable-next-line @next/next/no-img-element -- pixel SVG, no optimization to gain */}
+              <img src="/overnight-logo-light.svg" alt="Overnight" width={131} height={18} />
+            </Link>
             <div className="topbar-right">
               <ConnectButton />
             </div>
           </header>
           {children}
           <footer className="footer">
-            <p>Experimental and unaudited. Not available to US persons. Software, not financial advice, and it can fail.</p>
+            <p>
+              Experimental and unaudited. Not available to US persons. Software, not financial advice, and it can fail. Not
+              affiliated with Aave, Coinbase or Chainlink.
+            </p>
             <nav aria-label="Footer">
               <Link href="/risk">Risks &amp; how to revoke</Link>
               <Link href="/" prefetch={false}>About</Link>
